@@ -25,14 +25,37 @@ export default async function ScenarioDetailPage({
       patterns: true,
       options: {
         orderBy: { order: "asc" },
-        select: { id: true, label: true, text: true },
       },
       notes: { orderBy: { createdAt: "desc" } },
-      attempts: { select: { id: true }, take: 1 },
+      attempts: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
 
   if (!scenario) notFound();
+
+  const lastAttempt = scenario.attempts[0] ?? null;
+
+  // Exam-mode result/options need isCorrect+rubric to reveal the breakdown -
+  // only send that once an attempt exists, so an unattempted scenario never
+  // leaks the answer through page source / devtools.
+  const workspaceOptions = lastAttempt
+    ? scenario.options.map((o) => ({ id: o.id, label: o.label, text: o.text, isCorrect: o.isCorrect, rubric: o.rubric }))
+    : scenario.options.map((o) => ({ id: o.id, label: o.label, text: o.text }));
+
+  const initialExamResult =
+    lastAttempt && lastAttempt.mode === "EXAM"
+      ? {
+          correct: lastAttempt.correct ?? false,
+          score: lastAttempt.score,
+          options: scenario.options.map((o) => ({ id: o.id, label: o.label, text: o.text, isCorrect: o.isCorrect, rubric: o.rubric })),
+          referenceSolution: scenario.referenceSolution,
+        }
+      : null;
+
+  const initialOpenResult =
+    lastAttempt && lastAttempt.mode === "OPEN" && lastAttempt.feedback
+      ? { ...JSON.parse(lastAttempt.feedback), referenceSolution: scenario.referenceSolution }
+      : null;
 
   const readingProgress = await prisma.readingProgress.upsert({
     where: { id: "singleton" },
@@ -94,12 +117,17 @@ export default async function ScenarioDetailPage({
 
       <ScenarioWorkspace
         slug={scenario.slug}
-        options={scenario.options}
+        options={workspaceOptions}
         type={scenario.type}
         difficulty={scenario.difficulty}
         domainName={scenario.domain.name}
         tags={scenario.tags.map((t) => t.name)}
-        alreadyAttempted={scenario.attempts.length > 0}
+        alreadyAttempted={!!lastAttempt}
+        initialMode={lastAttempt?.mode === "OPEN" ? "open" : "exam"}
+        initialExamResult={initialExamResult}
+        initialOpenResult={initialOpenResult}
+        initialSelectedOption={lastAttempt?.mode === "EXAM" ? lastAttempt.selectedOption ?? undefined : undefined}
+        initialAnswer={lastAttempt?.mode === "OPEN" ? lastAttempt.openAnswer ?? undefined : undefined}
         nextSlug={nextScenario?.slug ?? null}
       />
 

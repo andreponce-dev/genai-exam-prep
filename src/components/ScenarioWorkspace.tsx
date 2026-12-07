@@ -73,6 +73,11 @@ export function ScenarioWorkspace({
   domainName,
   tags,
   alreadyAttempted,
+  initialMode,
+  initialExamResult,
+  initialOpenResult,
+  initialSelectedOption,
+  initialAnswer,
   nextSlug,
 }: {
   slug: string;
@@ -82,15 +87,20 @@ export function ScenarioWorkspace({
   domainName: string;
   tags: string[];
   alreadyAttempted: boolean;
+  initialMode?: Mode;
+  initialExamResult?: ExamResult | null;
+  initialOpenResult?: OpenResult | null;
+  initialSelectedOption?: string;
+  initialAnswer?: string;
   nextSlug: string | null;
 }) {
-  const [mode, setMode] = useState<Mode>("exam");
-  const [selectedOption, setSelectedOption] = useState<string>("");
-  const [answer, setAnswer] = useState("");
+  const [mode, setMode] = useState<Mode>(initialMode ?? "exam");
+  const [selectedOption, setSelectedOption] = useState<string>(initialSelectedOption ?? "");
+  const [answer, setAnswer] = useState(initialAnswer ?? "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [examResult, setExamResult] = useState<ExamResult | null>(null);
-  const [openResult, setOpenResult] = useState<OpenResult | null>(null);
+  const [examResult, setExamResult] = useState<ExamResult | null>(initialExamResult ?? null);
+  const [openResult, setOpenResult] = useState<OpenResult | null>(initialOpenResult ?? null);
 
   const reset = () => {
     setExamResult(null);
