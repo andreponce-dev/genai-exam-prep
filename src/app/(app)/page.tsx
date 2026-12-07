@@ -4,10 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { ReadingProgressWidget } from "@/components/ReadingProgressWidget";
 import { KnowledgeRadar } from "@/components/KnowledgeRadar";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { RecentAttemptsList } from "@/components/RecentAttemptsList";
 
 // This page summarizes live attempt data (scores, recent activity), so it
 // must never be served from a build-time static cache.
@@ -103,7 +103,13 @@ export default async function DashboardPage() {
   const overallAvg =
     attempts.length > 0 ? Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length) : null;
 
-  const recentAttempts = attempts.slice(-10).reverse();
+  const recentAttempts = [...attempts].reverse().map((a) => ({
+    id: a.id,
+    mode: a.mode,
+    score: a.score,
+    createdAt: a.createdAt.toISOString(),
+    scenario: { slug: a.scenario.slug, title: a.scenario.title },
+  }));
 
   if (attempts.length === 0) {
     return (
@@ -202,29 +208,7 @@ export default async function DashboardPage() {
           <CardTitle className="text-sm">Recent attempts</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <ul className="divide-y">
-            {recentAttempts.map((a) => (
-              <li key={a.id}>
-                <Link
-                  href={`/scenarios/${a.scenario.slug}`}
-                  className="flex items-center justify-between gap-3 px-6 py-3 text-sm hover:bg-muted/50 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{a.scenario.title}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <Badge variant="secondary" className="text-[10px]">
-                        {a.mode === "EXAM" ? "Exam" : "Open"}
-                      </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(a.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                  <span className={`font-semibold shrink-0 ${scoreClass(a.score)}`}>{a.score}%</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <RecentAttemptsList attempts={recentAttempts} />
         </CardContent>
       </Card>
     </div>
