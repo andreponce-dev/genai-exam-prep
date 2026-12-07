@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,10 +79,16 @@ export default async function ScenarioDetailPage({
       <h1 className="text-2xl font-semibold tracking-tight">{scenario.title}</h1>
 
       <Card>
-        <CardContent className="space-y-3 text-sm leading-relaxed">
-          <p className="whitespace-pre-wrap">{scenario.situation}</p>
-          <p className="whitespace-pre-wrap">{scenario.constraints}</p>
-          <p className="whitespace-pre-wrap">{scenario.question}</p>
+        <CardContent className="space-y-4 text-sm leading-relaxed">
+          <div className="prose prose-sm dark:prose-invert max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{scenario.situation}</ReactMarkdown>
+          </div>
+          <div className="prose prose-sm dark:prose-invert max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{scenario.constraints}</ReactMarkdown>
+          </div>
+          <div className="prose prose-sm dark:prose-invert max-w-none font-medium">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{scenario.question}</ReactMarkdown>
+          </div>
         </CardContent>
       </Card>
 
