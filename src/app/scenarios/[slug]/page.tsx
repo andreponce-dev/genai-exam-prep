@@ -21,7 +21,6 @@ export default async function ScenarioDetailPage({
     include: {
       domain: true,
       tags: true,
-      services: true,
       patterns: true,
       options: {
         orderBy: { order: "asc" },
@@ -133,12 +132,6 @@ export default async function ScenarioDetailPage({
 
       <div className="grid sm:grid-cols-2 gap-6 pt-4">
         <div className="space-y-6">
-          {scenario.services.length > 0 && (
-            <SidebarList
-              title="Related services"
-              items={scenario.services.map((s) => ({ href: `/services/${s.slug}`, label: s.name }))}
-            />
-          )}
           {scenario.patterns.length > 0 && (
             <SidebarList
               title="Related patterns"
