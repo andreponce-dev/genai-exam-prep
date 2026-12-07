@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Unused placeholder - with a driver adapter configured in prisma.config.ts,
+// Prisma ignores this url at runtime. It must still statically parse as a
+// valid sqlite "file:" url though, so it can't just read DATABASE_URL (that
+// may be a remote libsql:// url in production/Turso).
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum ScenarioType {
+  OPTIMIZE
+  AGENTIC_DESIGN
+  ARCHITECTURE
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum AttemptMode {
+  EXAM
+  OPEN
+}
+
+model Domain {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String
+  order       Int        @default(0)
+  scenarios   Scenario[]
+}
+
+model Tag {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  scenarios Scenario[] @relation("ScenarioTags")
+}
+
+model Scenario {
+  id                String           @id @default(cuid())
+  slug              String           @unique
+  title             String
+  type              ScenarioType
+  difficulty        Difficulty
+  domainId          String
+  domain            Domain           @relation(fields: [domainId], references: [id])
+  situation         String
+  constraints       String
+  question          String
+  referenceSolution String
+  rubricNotes       String
+  // Approximate page (of the 682-page source deck) where this scenario's
+  // material first appears, used to gate it behind the user's reading progress.
+  pageRequired      Int              @default(1)
+  tags              Tag[]            @relation("ScenarioTags")
+  options           ScenarioOption[]
+  attempts          Attempt[]
+  services          Service[]        @relation("ScenarioServices")
+  patterns          Pattern[]        @relation("ScenarioPatterns")
+  notes             Note[]
+  createdAt         DateTime         @default(now())
+}
+
+model ScenarioOption {
+  id         String   @id @default(cuid())
+  scenarioId String
+  scenario   Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  label      String
+  text       String
+  isCorrect  Boolean  @default(false)
+  rubric     String
+  order      Int      @default(0)
+}
+
+model Attempt {
+  id             String      @id @default(cuid())
+  scenarioId     String
+  scenario       Scenario    @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  mode           AttemptMode
+  selectedOption String?
+  openAnswer     String?
+  score          Int
+  correct        Boolean?
+  feedback       String?
+  createdAt      DateTime    @default(now())
+}
+
+model Service {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  category     String
+  description  String
+  whenToUse    String
+  whenNotToUse String
+  limits       String
+  alternatives String
+  docsUrl      String?
+  scenarios    Scenario[] @relation("ScenarioServices")
+  notes        Note[]
+}
+
+model Pattern {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String
+  capacity    String
+  costProfile String
+  tradeoffs   String
+  useCases    String
+  // Ordered steps for the 3D flow visualization: [{ label, serviceSlug? }, ...]
+  flowStepsJson String   @default("[]")
+  scenarios   Scenario[] @relation("ScenarioPatterns")
+  notes       Note[]
+  diagrams    Diagram[]
+}
+
+model Diagram {
+  id        String   @id @default(cuid())
+  name      String
+  nodesJson String   @default("[]")
+  edgesJson String   @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  patternId String?
+  pattern   Pattern? @relation(fields: [patternId], references: [id], onDelete: SetNull)
+  notes     Note[]
+}
+
+// Single-row table tracking how far through the source deck the user has read.
+model ReadingProgress {
+  id         String   @id @default("singleton")
+  pagesRead  Int      @default(0)
+  totalPages Int      @default(682)
+  updatedAt  DateTime @updatedAt
+}
+
+model Note {
+  id         String    @id @default(cuid())
+  content    String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  scenarioId String?
+  scenario   Scenario? @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  serviceId  String?
+  service    Service?  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  patternId  String?
+  pattern    Pattern?  @relation(fields: [patternId], references: [id], onDelete: Cascade)
+  diagramId  String?
+  diagram    Diagram?  @relation(fields: [diagramId], references: [id], onDelete: Cascade)
+}
