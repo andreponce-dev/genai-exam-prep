@@ -18,7 +18,7 @@ export function ServiceIcon({
       alt=""
       width={size}
       height={size}
-      className={`shrink-0 rounded-[6px] ${className ?? ""}`}
+      className={`shrink-0 rounded-md ${className ?? ""}`}
       title={name}
     />
   );

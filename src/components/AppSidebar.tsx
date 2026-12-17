@@ -50,7 +50,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Practice</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
+            <SidebarMenu className="gap-1.5">
               {NAV_ITEMS.map((item) => {
                 const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
@@ -58,6 +58,7 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.label}
+                      className="data-active:shadow-[inset_2px_0_0_var(--success)]"
                       render={<Link href={item.href} />}
                     >
                       <item.icon />

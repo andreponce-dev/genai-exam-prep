@@ -77,7 +77,7 @@ export default async function ScenarioDetailPage({
       <div className="flex min-h-[70vh] items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+            <div className="flex size-12 items-center justify-center rounded-md bg-muted">
               <Lock className="size-5 text-muted-foreground" />
             </div>
             <div>

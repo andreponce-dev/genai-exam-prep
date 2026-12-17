@@ -38,7 +38,7 @@ export function DifficultyBadge({ difficulty }: { difficulty: string }) {
             <span
               key={barNumber}
               className={cn(
-                "w-1 rounded-full transition-all duration-150",
+                "w-1 rounded-none transition-all duration-150",
                 height,
                 filled ? color : "bg-muted",
                 filled && "group-hover:brightness-110 group-hover:scale-y-110",

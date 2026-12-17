@@ -48,7 +48,7 @@ export default async function PatternDetailPage({
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                className="flex items-center gap-1.5 rounded-full border bg-card pl-1.5 pr-3 py-1 text-xs hover:bg-muted/50 transition-colors"
+                className="flex items-center gap-1.5 rounded-md border bg-card pl-1.5 pr-3 py-1 text-xs hover:bg-muted/50 transition-colors"
               >
                 <ServiceIcon slug={s.slug} name={s.name} size={20} />
                 {s.name}

@@ -239,7 +239,7 @@ function CanvasEditorInner({ diagram, services }: { diagram: DiagramPayload; ser
         {diagram.pattern && (
           <Link
             href={`/patterns/${diagram.pattern.slug}`}
-            className="flex items-center gap-1 rounded-full border bg-muted/50 px-2.5 py-1 text-xs hover:bg-muted transition-colors"
+            className="flex items-center gap-1 rounded-md border bg-muted/50 px-2.5 py-1 text-xs hover:bg-muted transition-colors"
           >
             <Workflow className="size-3" /> Based on: {diagram.pattern.name}
           </Link>

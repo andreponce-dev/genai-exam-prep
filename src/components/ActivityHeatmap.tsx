@@ -106,7 +106,7 @@ export function ActivityHeatmap({ data }: { data: DayCount[] }) {
                 {col.map((day, di) => (
                   <div
                     key={di}
-                    className="w-full aspect-square rounded-[2px] transition-transform hover:scale-125"
+                    className="w-full aspect-square rounded-sm transition-transform hover:scale-125"
                     style={{
                       visibility: day.inRange ? "visible" : "hidden",
                       cursor: day.inRange ? "pointer" : "default",
@@ -128,7 +128,7 @@ export function ActivityHeatmap({ data }: { data: DayCount[] }) {
             {[0, 1, 2, 3].map((l) => (
               <div
                 key={l}
-                className="rounded-[2px]"
+                className="rounded-sm"
                 style={{ width: CELL, height: CELL, ...levelStyle(l === 0 ? 0 : Math.max(1, Math.ceil((l / 3) * maxCount)), maxCount) }}
               />
             ))}
