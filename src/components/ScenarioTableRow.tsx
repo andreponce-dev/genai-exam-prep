@@ -33,6 +33,8 @@ export function ScenarioTableRow({ index, scenario }: { index: number; scenario:
     <TableRow
       className={cn(locked ? "cursor-not-allowed opacity-50" : "cursor-pointer")}
       onClick={() => !locked && router.push(`/scenarios/${scenario.slug}`)}
+      // Rows aren't <Link>s, so warm the route on hover the way a Link would.
+      onMouseEnter={() => !locked && router.prefetch(`/scenarios/${scenario.slug}`)}
     >
       <TableCell className="text-muted-foreground">{index}</TableCell>
       <TableCell className="font-medium max-w-xs truncate">

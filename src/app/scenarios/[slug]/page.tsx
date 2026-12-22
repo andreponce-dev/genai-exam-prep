@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { prisma } from "@/lib/prisma";
+import { getReadingProgress } from "@/lib/reading-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScenarioWorkspace } from "@/components/ScenarioWorkspace";
@@ -16,19 +17,22 @@ export default async function ScenarioDetailPage({
 }) {
   const { slug } = await params;
 
-  const scenario = await prisma.scenario.findUnique({
-    where: { slug },
-    include: {
-      domain: true,
-      tags: true,
-      patterns: true,
-      options: {
-        orderBy: { order: "asc" },
+  const [scenario, readingProgress] = await Promise.all([
+    prisma.scenario.findUnique({
+      where: { slug },
+      include: {
+        domain: true,
+        tags: true,
+        patterns: true,
+        options: {
+          orderBy: { order: "asc" },
+        },
+        notes: { orderBy: { createdAt: "desc" } },
+        attempts: { orderBy: { createdAt: "desc" }, take: 1 },
       },
-      notes: { orderBy: { createdAt: "desc" } },
-      attempts: { orderBy: { createdAt: "desc" }, take: 1 },
-    },
-  });
+    }),
+    getReadingProgress(),
+  ]);
 
   if (!scenario) notFound();
 
@@ -56,11 +60,6 @@ export default async function ScenarioDetailPage({
       ? { ...JSON.parse(lastAttempt.feedback), referenceSolution: scenario.referenceSolution }
       : null;
 
-  const readingProgress = await prisma.readingProgress.upsert({
-    where: { id: "singleton" },
-    update: {},
-    create: { id: "singleton", pagesRead: 0, totalPages: 682 },
-  });
   const locked = scenario.pageRequired > readingProgress.pagesRead;
 
   const nextScenario = await prisma.scenario.findFirst({

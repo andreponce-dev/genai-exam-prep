@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Flame, ListChecks, Target, TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getReadingProgress } from "@/lib/reading-progress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -24,19 +25,28 @@ function scoreClass(score: number) {
 }
 
 export default async function DashboardPage() {
-  const totalScenarios = await prisma.scenario.count();
-  const readingProgress = await prisma.readingProgress.upsert({
-    where: { id: "singleton" },
-    update: {},
-    create: { id: "singleton", pagesRead: 0, totalPages: 682 },
-  });
-  const unlockedCount = await prisma.scenario.count({
-    where: { pageRequired: { lte: readingProgress.pagesRead } },
-  });
-  const attempts = await prisma.attempt.findMany({
-    include: { scenario: { include: { domain: true, tags: true } } },
-    orderBy: { createdAt: "asc" },
-  });
+  // Independent reads run in parallel: each one is a network round trip to
+  // the database, so running them back to back stacked up the latency.
+  const [readingProgress, scenarioGates, attempts, allDomains] = await Promise.all([
+    getReadingProgress(),
+    prisma.scenario.findMany({ select: { domainId: true, pageRequired: true } }),
+    prisma.attempt.findMany({
+      include: { scenario: { include: { domain: true, tags: true } } },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.domain.findMany({ orderBy: { order: "asc" } }),
+  ]);
+
+  // Unlock counts come from the (small) scenario list above rather than extra
+  // count queries, which would need a second round trip after readingProgress.
+  const totalScenarios = scenarioGates.length;
+  const unlockedCountByDomainId = new Map<string, number>();
+  let unlockedCount = 0;
+  for (const s of scenarioGates) {
+    if (s.pageRequired > readingProgress.pagesRead) continue;
+    unlockedCount += 1;
+    unlockedCountByDomainId.set(s.domainId, (unlockedCountByDomainId.get(s.domainId) ?? 0) + 1);
+  }
 
   type Bucket = { name: string; count: number; totalScore: number };
   const byDomain = new Map<string, Bucket>();
@@ -66,14 +76,6 @@ export default async function DashboardPage() {
   const domainStats = toArray(byDomain);
   const skillStats = toArray(bySkill);
   const modeStats = toArray(byMode);
-
-  const allDomains = await prisma.domain.findMany({ orderBy: { order: "asc" } });
-  const unlockedByDomain = await prisma.scenario.groupBy({
-    by: ["domainId"],
-    where: { pageRequired: { lte: readingProgress.pagesRead } },
-    _count: { _all: true },
-  });
-  const unlockedCountByDomainId = new Map(unlockedByDomain.map((r) => [r.domainId, r._count._all]));
 
   // The radar's radius is "coverage-weighted mastery" (score earned / unlocked
   // scenarios in that domain, treating un-attempted ones as 0) rather than

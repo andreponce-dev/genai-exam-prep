@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getReadingProgress } from "@/lib/reading-progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ export default async function ScenariosPage({
 }) {
   const sp = await searchParams;
 
-  const [domains, tags, scenarios, readingProgress] = await Promise.all([
+  const [domains, tags, scenarios, readingProgress, scenarioGates] = await Promise.all([
     prisma.domain.findMany({ orderBy: { order: "asc" } }),
     prisma.tag.findMany({ orderBy: { name: "asc" } }),
     prisma.scenario.findMany({
@@ -32,17 +33,12 @@ export default async function ScenariosPage({
       },
       orderBy: { pageRequired: "asc" },
     }),
-    prisma.readingProgress.upsert({
-      where: { id: "singleton" },
-      update: {},
-      create: { id: "singleton", pagesRead: 0, totalPages: 682 },
-    }),
+    getReadingProgress(),
+    prisma.scenario.findMany({ select: { pageRequired: true } }),
   ]);
 
-  const totalCount = await prisma.scenario.count();
-  const unlockedCount = await prisma.scenario.count({
-    where: { pageRequired: { lte: readingProgress.pagesRead } },
-  });
+  const totalCount = scenarioGates.length;
+  const unlockedCount = scenarioGates.filter((s) => s.pageRequired <= readingProgress.pagesRead).length;
 
   return (
     <div className="space-y-6">
