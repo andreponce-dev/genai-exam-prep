@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getServices } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 import { ServiceIcon } from "@/components/ServiceIcon";
 
 export default async function ServicesPage() {
-  const services = await prisma.service.findMany({
-    orderBy: [{ category: "asc" }, { name: "asc" }],
-  });
+  const services = await getServices();
 
   const byCategory = new Map<string, typeof services>();
   for (const s of services) {

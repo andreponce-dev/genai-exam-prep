@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 async function getOrCreate() {
   return prisma.readingProgress.upsert({
@@ -23,5 +24,6 @@ export async function PUT(req: NextRequest) {
     where: { id: "singleton" },
     data: { pagesRead },
   });
+  invalidate(TAGS.readingProgress);
   return NextResponse.json(progress);
 }

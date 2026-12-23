@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 export async function PUT(
   req: NextRequest,
@@ -17,6 +18,7 @@ export async function PUT(
     where: { id },
     data: { content },
   });
+  invalidate(TAGS.notes);
 
   return NextResponse.json(note);
 }
@@ -27,5 +29,6 @@ export async function DELETE(
 ) {
   const { id } = await params;
   await prisma.note.delete({ where: { id } });
+  invalidate(TAGS.notes);
   return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getServiceDetail } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NotesWidget } from "@/components/NotesWidget";
@@ -21,13 +21,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({
-    where: { slug },
-    include: {
-      scenarios: { select: { slug: true, title: true } },
-      notes: { orderBy: { createdAt: "desc" } },
-    },
-  });
+  const service = await getServiceDetail(slug);
 
   if (!service) notFound();
 

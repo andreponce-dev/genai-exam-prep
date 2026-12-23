@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/prisma";
+import { getDomains } from "@/lib/data";
 import { NewScenarioForm } from "@/components/NewScenarioForm";
 
 export default async function NewScenarioPage() {
-  const domains = await prisma.domain.findMany({ orderBy: { order: "asc" } });
+  const domains = await getDomains();
 
   return (
     <div className="space-y-6 pb-12">

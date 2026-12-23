@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 export async function GET(
   _req: NextRequest,
@@ -32,6 +33,7 @@ export async function PUT(
   if (body.edges) data.edgesJson = JSON.stringify(body.edges);
 
   const diagram = await prisma.diagram.update({ where: { id }, data });
+  invalidate(TAGS.diagrams);
   return NextResponse.json(diagram);
 }
 
@@ -41,5 +43,6 @@ export async function DELETE(
 ) {
   const { id } = await params;
   await prisma.diagram.delete({ where: { id } });
+  invalidate(TAGS.diagrams);
   return NextResponse.json({ ok: true });
 }

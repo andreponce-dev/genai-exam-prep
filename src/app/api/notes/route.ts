@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
       diagramId: diagramId || null,
     },
   });
+  invalidate(TAGS.notes);
 
   return NextResponse.json(note, { status: 201 });
 }

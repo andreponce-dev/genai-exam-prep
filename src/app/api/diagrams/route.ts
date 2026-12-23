@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 export async function GET() {
   const diagrams = await prisma.diagram.findMany({
@@ -16,6 +17,7 @@ export async function POST(req: NextRequest) {
   const diagram = await prisma.diagram.create({
     data: { name, nodesJson: "[]", edgesJson: "[]" },
   });
+  invalidate(TAGS.diagrams);
 
   return NextResponse.json(diagram, { status: 201 });
 }

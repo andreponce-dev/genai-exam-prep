@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getDiagramList } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 import { NewDiagramButton } from "@/components/canvas/NewDiagramButton";
 import { DiagramRow } from "@/components/canvas/DiagramRow";
@@ -6,10 +6,7 @@ import { DiagramRow } from "@/components/canvas/DiagramRow";
 export const dynamic = "force-dynamic";
 
 export default async function CanvasListPage() {
-  const diagrams = await prisma.diagram.findMany({
-    orderBy: { updatedAt: "desc" },
-    select: { id: true, name: true, updatedAt: true, nodesJson: true },
-  });
+  const diagrams = await getDiagramList();
 
   return (
     <div className="space-y-6">

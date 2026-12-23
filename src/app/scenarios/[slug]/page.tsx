@@ -1,14 +1,36 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { prisma } from "@/lib/prisma";
+import { getNextUnlockedScenario, getScenarioDetail } from "@/lib/data";
 import { getReadingProgress } from "@/lib/reading-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScenarioWorkspace } from "@/components/ScenarioWorkspace";
 import { NotesWidget } from "@/components/NotesWidget";
+
+// The tab/SEO title is the exercise itself rather than the generic app name.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const scenario = await getScenarioDetail(slug);
+  if (!scenario) return {};
+
+  // Plain-text summary of the situation (markdown stripped) for search snippets.
+  const plain = scenario.situation
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/[#*_`>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description = plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}...` : plain;
+
+  return { title: scenario.title, description };
+}
 
 export default async function ScenarioDetailPage({
   params,
@@ -18,19 +40,7 @@ export default async function ScenarioDetailPage({
   const { slug } = await params;
 
   const [scenario, readingProgress] = await Promise.all([
-    prisma.scenario.findUnique({
-      where: { slug },
-      include: {
-        domain: true,
-        tags: true,
-        patterns: true,
-        options: {
-          orderBy: { order: "asc" },
-        },
-        notes: { orderBy: { createdAt: "desc" } },
-        attempts: { orderBy: { createdAt: "desc" }, take: 1 },
-      },
-    }),
+    getScenarioDetail(slug),
     getReadingProgress(),
   ]);
 
@@ -62,14 +72,11 @@ export default async function ScenarioDetailPage({
 
   const locked = scenario.pageRequired > readingProgress.pagesRead;
 
-  const nextScenario = await prisma.scenario.findFirst({
-    where: {
-      id: { not: scenario.id },
-      pageRequired: { gt: scenario.pageRequired, lte: readingProgress.pagesRead },
-    },
-    orderBy: { pageRequired: "asc" },
-    select: { slug: true },
-  });
+  const nextScenario = await getNextUnlockedScenario(
+    scenario.id,
+    scenario.pageRequired,
+    readingProgress.pagesRead
+  );
 
   if (locked) {
     return (

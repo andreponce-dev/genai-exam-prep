@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getDomains, getScenarioGates, getScenarioList, getSkillTags } from "@/lib/data";
 import { getReadingProgress } from "@/lib/reading-progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,24 +17,12 @@ export default async function ScenariosPage({
   const sp = await searchParams;
 
   const [domains, tags, scenarios, readingProgress, scenarioGates] = await Promise.all([
-    prisma.domain.findMany({ orderBy: { order: "asc" } }),
-    prisma.tag.findMany({ orderBy: { name: "asc" } }),
-    prisma.scenario.findMany({
-      where: {
-        domain: sp.domain ? { slug: sp.domain } : undefined,
-        type: sp.type ? (sp.type as "OPTIMIZE" | "AGENTIC_DESIGN" | "ARCHITECTURE") : undefined,
-        difficulty: sp.difficulty ? (sp.difficulty as "EASY" | "MEDIUM" | "HARD") : undefined,
-        tags: sp.tag ? { some: { slug: sp.tag } } : undefined,
-      },
-      include: {
-        domain: true,
-        tags: true,
-        attempts: { orderBy: { createdAt: "desc" }, take: 1 },
-      },
-      orderBy: { pageRequired: "asc" },
-    }),
+    getDomains(),
+    getSkillTags(),
+    // Only the four known filters, so unrelated query params don't fragment the cache.
+    getScenarioList({ domain: sp.domain, type: sp.type, difficulty: sp.difficulty, tag: sp.tag }),
     getReadingProgress(),
-    prisma.scenario.findMany({ select: { pageRequired: true } }),
+    getScenarioGates(),
   ]);
 
   const totalCount = scenarioGates.length;

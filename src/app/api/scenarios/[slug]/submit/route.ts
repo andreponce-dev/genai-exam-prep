@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 import { gradeOpenAnswer } from "@/lib/grading";
 
 export async function POST(
@@ -38,6 +39,7 @@ export async function POST(
         correct,
       },
     });
+    invalidate(TAGS.attempts);
 
     return NextResponse.json({
       correct,
@@ -81,6 +83,7 @@ export async function POST(
           feedback: JSON.stringify(result),
         },
       });
+      invalidate(TAGS.attempts);
 
       return NextResponse.json({
         ...result,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Flame, ListChecks, Target, TrendingUp } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getAttemptsForDashboard, getDomains, getScenarioGates } from "@/lib/data";
 import { getReadingProgress } from "@/lib/reading-progress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,12 +29,9 @@ export default async function DashboardPage() {
   // the database, so running them back to back stacked up the latency.
   const [readingProgress, scenarioGates, attempts, allDomains] = await Promise.all([
     getReadingProgress(),
-    prisma.scenario.findMany({ select: { domainId: true, pageRequired: true } }),
-    prisma.attempt.findMany({
-      include: { scenario: { include: { domain: true, tags: true } } },
-      orderBy: { createdAt: "asc" },
-    }),
-    prisma.domain.findMany({ orderBy: { order: "asc" } }),
+    getScenarioGates(),
+    getAttemptsForDashboard(),
+    getDomains(),
   ]);
 
   // Unlock counts come from the (small) scenario list above rather than extra

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getPatternDetail } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NotesWidget } from "@/components/NotesWidget";
 import { ServiceIcon } from "@/components/ServiceIcon";
@@ -13,14 +13,7 @@ export default async function PatternDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const pattern = await prisma.pattern.findUnique({
-    where: { slug },
-    include: {
-      scenarios: { select: { slug: true, title: true, services: true } },
-      notes: { orderBy: { createdAt: "desc" } },
-      diagrams: { orderBy: { updatedAt: "desc" }, select: { id: true, name: true, updatedAt: true } },
-    },
-  });
+  const pattern = await getPatternDetail(slug);
 
   if (!pattern) notFound();
 

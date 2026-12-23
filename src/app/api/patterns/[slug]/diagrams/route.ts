@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { invalidate, TAGS } from "@/lib/cache";
 
 // Lists diagrams already based on this pattern.
 export async function GET(
@@ -55,6 +56,7 @@ export async function POST(
       patternId: pattern.id,
     },
   });
+  invalidate(TAGS.diagrams);
 
   return NextResponse.json(diagram, { status: 201 });
 }

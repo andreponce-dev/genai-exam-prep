@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { getDiagramDetail, getServices } from "@/lib/data";
 import { CanvasEditor } from "@/components/canvas/CanvasEditor";
 
 export default async function CanvasEditorPage({
@@ -10,17 +10,8 @@ export default async function CanvasEditorPage({
   const { id } = await params;
 
   const [diagram, services] = await Promise.all([
-    prisma.diagram.findUnique({
-      where: { id },
-      include: {
-        pattern: { select: { slug: true, name: true } },
-        notes: { orderBy: { createdAt: "desc" } },
-      },
-    }),
-    prisma.service.findMany({
-      select: { slug: true, name: true, category: true },
-      orderBy: [{ category: "asc" }, { name: "asc" }],
-    }),
+    getDiagramDetail(id),
+    getServices(),
   ]);
 
   if (!diagram) notFound();
@@ -35,7 +26,7 @@ export default async function CanvasEditorPage({
         pattern: diagram.pattern,
         notes: diagram.notes,
       }}
-      services={services}
+      services={services.map((s) => ({ slug: s.slug, name: s.name, category: s.category }))}
     />
   );
 }

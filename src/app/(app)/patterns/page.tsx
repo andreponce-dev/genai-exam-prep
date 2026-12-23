@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getPatternList } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 import { ServiceIcon } from "@/components/ServiceIcon";
 
 export default async function PatternsPage() {
-  const patterns = await prisma.pattern.findMany({
-    orderBy: { name: "asc" },
-    include: { scenarios: { include: { services: true } } },
-  });
+  const patterns = await getPatternList();
 
   // Patterns don't link services directly - approximate "the services this
   // pattern typically involves" from the services used by its scenarios.
