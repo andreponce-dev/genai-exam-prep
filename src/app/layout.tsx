@@ -15,7 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AIP-C01 Practice Lab",
+  title: {
+    default: "AIP-C01 Practice Lab",
+    template: "%s · AIP-C01 Practice Lab",
+  },
   description: "Scenario-driven practice for the AWS Certified Generative AI Developer - Professional exam.",
 };
 
